@@ -1,0 +1,36 @@
+#include "lemonadepipe/AsyncPipelineRunner.h"
+#include "lemonadepipe/Pipeline.h"
+
+#include <stdexcept>
+#include <iostream>
+
+AsyncPipelineRunner::AsyncPipelineRunner(Pipeline* pipeline)
+	: wantsStop_(false),
+	  thread_(std::thread(&AsyncPipelineRunner::RunPipeline, this, pipeline))
+{
+
+}
+
+AsyncPipelineRunner::~AsyncPipelineRunner()
+{
+	wantsStop_ = true;
+
+	thread_.join();
+}
+
+void AsyncPipelineRunner::RunPipeline(Pipeline* pipeline)
+{
+	try
+	{
+		while (!wantsStop_)
+		{
+			pipeline->Run();
+		}
+	}
+	catch (const std::exception& exception)
+	{
+		std::cerr << ("Pipeline crashed: " + std::string(exception.what())) << std::endl;
+	}
+
+	delete pipeline;
+}

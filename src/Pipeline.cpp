@@ -1,0 +1,25 @@
+#include "lemonadepipe/Pipeline.h"
+#include "lemonadepipe/IPipelineComponent.h"
+
+Pipeline::~Pipeline()
+{
+	DeleteComponents();
+}
+
+void Pipeline::DeleteComponents()
+{
+	for (int i = 0; i < components_.size(); i++)
+	{
+		delete components_[i];
+	}
+
+	components_.clear();
+}
+
+void Pipeline::Run()
+{
+	for (int i = 0; i < components_.size(); i++)
+	{
+		components_[i]->Process();
+	}
+}
